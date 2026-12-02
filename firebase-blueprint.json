@@ -1,0 +1,434 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "Primary user account record across NVIEL portals (owner-private)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique stable internal user identifier", "maxLength": 128 },
+        "auth_provider": { "type": "string", "enum": ["google", "phone", "password", "admin", "firebase"], "description": "Primary authentication provider" },
+        "authProvider": { "type": "string", "description": "Client auth provider label", "maxLength": 64 },
+        "provider_user_id": { "type": "string", "description": "Provider-specific unique user ID", "maxLength": 128 },
+        "email": { "type": "string", "description": "User email address", "maxLength": 254 },
+        "email_verified": { "type": "boolean", "description": "Whether the user email has been verified" },
+        "phone": { "type": "string", "description": "User mobile phone", "maxLength": 32 },
+        "phone_verified": { "type": "boolean", "description": "Whether the phone number was verified via SMS OTP" },
+        "role": { "type": "string", "enum": ["customer", "creator", "CUSTOMER", "INDIVIDUAL_CREATOR", "SMALL_BUSINESS", "EMPLOYEE", "FOUNDER"], "description": "Account role" },
+        "creatorType": { "type": "string", "description": "Creator tier classification", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"], "description": "Current account status" },
+        "name": { "type": "string", "description": "Display or legal name of the user", "maxLength": 120 },
+        "avatar": { "type": "string", "description": "Avatar or profile image URL", "maxLength": 1500 },
+        "city": { "type": "string", "description": "Base city or district", "maxLength": 100 },
+        "state": { "type": "string", "description": "Base state", "maxLength": 100 },
+        "businessName": { "type": "string", "description": "Studio or atelier workshop name", "maxLength": 150 },
+        "welcomeShown": { "type": "boolean", "description": "Whether welcome dialog was shown" },
+        "hasCompletedFirstTimeOnboarding": { "type": "boolean", "description": "Whether onboarding completed" },
+        "onboardingFee": { "type": "object", "description": "Onboarding contribution metadata" },
+        "monthlyMaintenance": { "type": "object", "description": "Monthly maintenance billing metadata" },
+        "bankDetails": { "type": "object", "description": "Saved payout bank account metadata" },
+        "created_at": { "type": "string", "description": "ISO timestamp of account creation", "maxLength": 64 },
+        "updated_at": { "type": "string", "description": "ISO timestamp of last update", "maxLength": 64 },
+        "createdAt": { "type": "string", "description": "Client ISO timestamp of creation", "maxLength": 64 },
+        "updatedAt": { "type": "string", "description": "Client ISO timestamp of update", "maxLength": 64 },
+        "last_login_at": { "type": "string", "description": "ISO timestamp of last login", "maxLength": 64 }
+      },
+      "required": ["id"]
+    },
+    "auth_identity": {
+      "title": "Auth Identity",
+      "description": "Server-only identity credential mapping for multi-provider authentication",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["google", "phone", "password", "firebase"] },
+        "provider_user_id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "password_hash": { "type": "string", "maxLength": 512 },
+        "password_salt": { "type": "string", "maxLength": 256 },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "updated_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "provider", "created_at"]
+    },
+    "customer_profile": {
+      "title": "Customer Profile",
+      "description": "Owner-private customer preferences and saved profile details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "city": { "type": "string", "maxLength": 100 },
+        "defaultAddressId": { "type": "string", "maxLength": 128 },
+        "preferences": { "type": "object" },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "updated_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "created_at"]
+    },
+    "creator_profile": {
+      "title": "Creator Profile",
+      "description": "Public safe creator studio profile without personal PII",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "artisanName": { "type": "string", "maxLength": 150 },
+        "specialties": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "city": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number" },
+        "ordersCompleted": { "type": "number" },
+        "aadhaarStatus": { "type": "string", "maxLength": 32 },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "updated_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId"]
+    },
+    "business_profile": {
+      "title": "Business Profile",
+      "description": "Public safe small business studio profile without personal PII",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "maxLength": 150 },
+        "gstin": { "type": "string", "maxLength": 32 },
+        "craftType": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 100 },
+        "workshopCapacity": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "updated_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId"]
+    },
+    "creator": {
+      "title": "Creator Marketplace Listing",
+      "description": "Publicly readable artisan listing with safe portfolio/gig metadata (no phone, email, or street address)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 150 },
+        "creatorType": { "type": "string", "enum": ["individual_artist", "small_business"] },
+        "businessName": { "type": "string", "maxLength": 150 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "badge": { "type": "string", "maxLength": 80 },
+        "avatar": { "type": "string", "maxLength": 1500 },
+        "coverImage": { "type": "string", "maxLength": 1500 },
+        "rating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "completedOrders": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name"]
+    },
+    "session": {
+      "title": "Session",
+      "description": "Server-only persistent authenticated session record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "token_hash": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["CUSTOMER", "INDIVIDUAL_CREATOR", "SMALL_BUSINESS", "EMPLOYEE", "FOUNDER"] },
+        "expires_at": { "type": "string", "maxLength": 64 },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "revoked": { "type": "boolean" }
+      },
+      "required": ["id", "userId", "role", "expires_at", "created_at"]
+    },
+    "oauth_account": {
+      "title": "OAuth Account",
+      "description": "Server-only linked third party OAuth identity mapping",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["google"] },
+        "provider_user_id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "email_verified": { "type": "boolean" },
+        "created_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "provider", "provider_user_id"]
+    },
+    "address": {
+      "title": "Address",
+      "description": "Owner-private shipping and delivery address record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["home", "work", "other"] },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "alternatePhone": { "type": "string", "maxLength": 32 },
+        "streetAddress": { "type": "string", "maxLength": 300 },
+        "localityLandmark": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "pincode": { "type": "string", "maxLength": 12 },
+        "isDefault": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "fullName", "streetAddress", "city", "pincode"]
+    },
+    "notification": {
+      "title": "Notification",
+      "description": "Owner-isolated user notification item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "recipientRole": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "maxLength": 64 },
+        "read": { "type": "boolean" },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "message"]
+    },
+    "support_ticket": {
+      "title": "Support Ticket",
+      "description": "Owner-private customer support resolution ticket",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "requestId": { "type": "string", "maxLength": 128 },
+        "orderTitle": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 64 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "subject", "status", "createdAt"]
+    },
+    "custom_request": {
+      "title": "Custom Request",
+      "description": "Custom artisan work order request placed by authenticated customer (no direct contact PII)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "currentAssignedCreatorId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "rawDescription": { "type": "string", "maxLength": 4000 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerCity": { "type": "string", "maxLength": 100 },
+        "customerState": { "type": "string", "maxLength": 100 },
+        "budgetMax": { "type": "number" },
+        "deadlineDays": { "type": "number" },
+        "category": { "type": "string", "maxLength": 80 },
+        "subCategory": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "maxLength": 40 },
+        "escrowStatus": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "customerId", "title", "budgetMax", "status"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "Server-written marketplace escrow transaction and order fulfillment record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "creatorId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 40 },
+        "created_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "customerId", "creatorId", "amount", "status"]
+    },
+    "payment_ledger_record": {
+      "title": "Payment & Ledger Record",
+      "description": "Server-managed escrow ledger, payout, onboarding obligation, repayment plan, or receiving account record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "creatorId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id"]
+    },
+    "chat_message": {
+      "title": "Chat Message",
+      "description": "Direct participant-isolated chat message between customer and creator",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "requestId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "creatorId": { "type": "string", "maxLength": 128 },
+        "participants": { "type": "array", "description": "Bounded participant UIDs list" },
+        "senderRole": { "type": "string", "enum": ["customer", "creator", "system"] },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "maxLength": 3000 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "createdAtMillis": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "requestId", "participants", "senderRole", "text"]
+    },
+    "otp_challenge": {
+      "title": "OTP Challenge",
+      "description": "Server-only hashed transactional mobile OTP verification challenge record",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "maxLength": 128 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "otpHash": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "expiresAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["requestId", "phoneNumber", "otpHash", "createdAt", "expiresAt"]
+    },
+    "processed_webhook": {
+      "title": "Processed Webhook",
+      "description": "Server-only webhook idempotency log",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128 },
+        "processedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["eventId", "processedAt"]
+    },
+    "used_utr": {
+      "title": "Used UTR",
+      "description": "Server-only UPI UTR anti-replay registry",
+      "type": "object",
+      "properties": {
+        "utr": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "recordedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["utr", "userId", "recordedAt"]
+    },
+    "founder_profile": {
+      "title": "Founder Profile",
+      "description": "Global public configuration and photo for founder profile",
+      "type": "object",
+      "properties": {
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["photoUrl", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "Authoritative user account records indexed by internal user ID"
+    },
+    "/auth_identities/{identityId}": {
+      "schema": "auth_identity",
+      "description": "Server-only provider credentials and authentication identity records"
+    },
+    "/customer_profiles/{profileId}": {
+      "schema": "customer_profile",
+      "description": "Owner-isolated customer preferences and order references"
+    },
+    "/creator_profiles/{profileId}": {
+      "schema": "creator_profile",
+      "description": "Public safe individual creator artisan profiles (no PII)"
+    },
+    "/business_profiles/{profileId}": {
+      "schema": "business_profile",
+      "description": "Public safe small business studio profiles (no PII)"
+    },
+    "/creators/{creatorId}": {
+      "schema": "creator",
+      "description": "Public safe marketplace creator directory and gigs (no PII)"
+    },
+    "/sessions/{sessionId}": {
+      "schema": "session",
+      "description": "Server-only authenticated user session tokens"
+    },
+    "/oauth_accounts/{oauthId}": {
+      "schema": "oauth_account",
+      "description": "Server-only Google OAuth account link mappings"
+    },
+    "/addresses/{addressId}": {
+      "schema": "address",
+      "description": "Owner-isolated customer delivery and shipping addresses"
+    },
+    "/notifications/{notifId}": {
+      "schema": "notification",
+      "description": "Owner-isolated notification alerts"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": "support_ticket",
+      "description": "Owner-isolated customer support tickets"
+    },
+    "/requests/{requestId}": {
+      "schema": "custom_request",
+      "description": "Marketplace custom requests and bids (owner, open discovery, assigned creator)"
+    },
+    "/orders/{orderId}": {
+      "schema": "order",
+      "description": "Server-managed marketplace escrow orders"
+    },
+    "/ledger/{entryId}": {
+      "schema": "payment_ledger_record",
+      "description": "Server-managed financial ledger entries"
+    },
+    "/payment_ledger/{entryId}": {
+      "schema": "payment_ledger_record",
+      "description": "Server-managed escrow payment ledger entries"
+    },
+    "/payments/{paymentId}": {
+      "schema": "payment_ledger_record",
+      "description": "Server-managed payment transaction records"
+    },
+    "/onboarding_obligations/{obligationId}": {
+      "schema": "payment_ledger_record",
+      "description": "Server-managed creator onboarding obligation records"
+    },
+    "/repayment_plans/{planId}": {
+      "schema": "payment_ledger_record",
+      "description": "Server-managed earn-and-pay installment plans"
+    },
+    "/receiving_accounts/{accountId}": {
+      "schema": "payment_ledger_record",
+      "description": "Server-managed verified payout bank/UPI accounts"
+    },
+    "/chat_messages/{messageId}": {
+      "schema": "chat_message",
+      "description": "Direct participant-isolated request chat messages"
+    },
+    "/otp_challenges/{challengeId}": {
+      "schema": "otp_challenge",
+      "description": "Server-only transactional OTP challenges"
+    },
+    "/processed_webhooks/{eventId}": {
+      "schema": "processed_webhook",
+      "description": "Server-only webhook idempotency registry"
+    },
+    "/used_utrs/{utrId}": {
+      "schema": "used_utr",
+      "description": "Server-only UTR anti-replay registry"
+    },
+    "/global_config/{configId}": {
+      "schema": "founder_profile",
+      "description": "Global platform configurations and founder photo"
+    }
+  }
+}

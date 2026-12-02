@@ -1,0 +1,48 @@
+{
+  "name": "NVIEL - The World's Personalization Platform",
+  "short_name": "NVIEL",
+  "description": "Demand-driven commerce where customers post what they want and creators compete to make it. AI-powered reverse matching & creator commerce.",
+  "start_url": "/",
+  "id": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F5",
+  "theme_color": "#0F766E",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["shopping", "lifestyle", "business"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/nviel_official_logo.png?v=4",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Post Custom Request",
+      "short_name": "Post Request",
+      "description": "Post what you want and receive bids from verified creators",
+      "url": "/?action=post",
+      "icons": [{ "src": "/nviel_official_logo.png?v=4", "sizes": "192x192" }]
+    },
+    {
+      "name": "Creator Studio & Hub",
+      "short_name": "Creator Hub",
+      "description": "Find customer demands and submit your bids",
+      "url": "/?tab=creator",
+      "icons": [{ "src": "/nviel_official_logo.png?v=4", "sizes": "192x192" }]
+    },
+    {
+      "name": "NVIEL Story & Philosophy",
+      "short_name": "Philosophy",
+      "description": "Read NVIEL's vision and craftsmanship philosophy",
+      "url": "/?tab=philosophy",
+      "icons": [{ "src": "/nviel_official_logo.png?v=4", "sizes": "192x192" }]
+    }
+  ]
+}

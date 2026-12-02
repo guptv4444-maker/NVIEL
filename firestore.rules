@@ -1,0 +1,697 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'guptvikash17@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isCreatorId(docId) {
+      return isSignedIn() && (
+        request.auth.uid == docId ||
+        ('creator-' + request.auth.uid) == docId
+      );
+    }
+
+    function hasNoPublicPii(data) {
+      return !data.keys().hasAny([
+        'email',
+        'phone',
+        'whatsappNumber',
+        'workshopAddress',
+        'address',
+        'pincode',
+        'bankDetails',
+        'bankAccount',
+        'aadhaarNumber',
+        'aadhaarFrontUrl',
+        'aadhaarBackUrl',
+        'panNumber'
+      ]);
+    }
+
+    function hasNoPublicRequestPii(data) {
+      return !data.keys().hasAny([
+        'customerEmail',
+        'customerPhone',
+        'deliveryAddress',
+        'customerPincode',
+        'customerLocationAddress',
+        'smsRecipientPhone'
+      ]);
+    }
+
+    function isChatParticipant(data) {
+      return isSignedIn() &&
+        ('participants' in data) &&
+        data.participants is list &&
+        data.participants.size() >= 2 &&
+        data.participants.size() <= 6 &&
+        (
+          request.auth.uid in data.participants ||
+          ('creator-' + request.auth.uid) in data.participants
+        );
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasOnly([
+          'id', 'name', 'email', 'email_verified', 'phone', 'phone_verified',
+          'role', 'creatorType', 'status', 'city', 'state', 'businessName',
+          'avatar', 'bio', 'authProvider', 'auth_provider', 'provider_user_id',
+          'welcomeShown', 'whatsappAlerts', 'bidAlerts', 'aadhaarStatus',
+          'hasCompletedFirstTimeOnboarding', 'onboardingFee', 'monthlyMaintenance',
+          'bankDetails', 'createdAt', 'updatedAt', 'created_at', 'updated_at', 'last_login_at'
+        ]) &&
+        (!('id' in data) || isValidId(data.id)) &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 120)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 100)) &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 100)) &&
+        (!('businessName' in data) || data.businessName == null || (data.businessName is string && data.businessName.size() <= 150)) &&
+        (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 2000)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000)) &&
+        (!('authProvider' in data) || (data.authProvider is string && data.authProvider.size() <= 64)) &&
+        (!('creatorType' in data) || data.creatorType == null || (data.creatorType is string && data.creatorType in ['individual_artist', 'small_business'])) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('role' in data) || (data.role is string && data.role.size() <= 32 && data.role in ['customer', 'creator', 'CUSTOMER', 'INDIVIDUAL_CREATOR', 'SMALL_BUSINESS']) || isAdmin());
+    }
+
+    function isValidCustomerProfile(data) {
+      return data.keys().hasAll(['id', 'userId']) &&
+        data.keys().hasOnly(['id', 'userId', 'name', 'email', 'phone', 'city', 'defaultAddressId', 'preferences', 'created_at', 'updated_at']) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 120)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 100)) &&
+        (!('defaultAddressId' in data) || (data.defaultAddressId is string && data.defaultAddressId.size() <= 128)) &&
+        (!('created_at' in data) || (data.created_at is string && data.created_at.size() <= 64)) &&
+        (!('updated_at' in data) || (data.updated_at is string && data.updated_at.size() <= 64));
+    }
+
+    function isValidAddress(data) {
+      return data.keys().hasAll(['id', 'userId', 'fullName', 'phone', 'streetAddress', 'city', 'state', 'pincode']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'type', 'fullName', 'phone', 'alternatePhone',
+          'streetAddress', 'localityLandmark', 'city', 'state', 'pincode',
+          'isDefault', 'latitude', 'longitude', 'isLiveGpsVerified', 'updatedAt', 'created_at'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32 &&
+        data.streetAddress is string && data.streetAddress.size() >= 2 && data.streetAddress.size() <= 300 &&
+        data.city is string && data.city.size() >= 1 && data.city.size() <= 100 &&
+        data.state is string && data.state.size() >= 1 && data.state.size() <= 100 &&
+        data.pincode is string && data.pincode.size() >= 4 && data.pincode.size() <= 12 &&
+        (!('type' in data) || (data.type is string && data.type in ['home', 'work', 'other'])) &&
+        (!('alternatePhone' in data) || (data.alternatePhone is string && data.alternatePhone.size() <= 32)) &&
+        (!('localityLandmark' in data) || (data.localityLandmark is string && data.localityLandmark.size() <= 200)) &&
+        (!('isDefault' in data) || data.isDefault is bool) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'title', 'message']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'recipientId', 'recipientRole', 'recipientEmail', 'recipientType',
+          'type', 'title', 'message', 'timestamp', 'read', 'requestId', 'category',
+          'bookedSlot', 'smsPreview', 'pushPreview', 'createdAt', 'created_at'
+        ]) &&
+        isValidId(data.id) &&
+        (!('userId' in data) || isValidId(data.userId)) &&
+        (!('recipientId' in data) || (data.recipientId is string && data.recipientId.size() <= 128)) &&
+        (!('recipientRole' in data) || (data.recipientRole is string && data.recipientRole.size() <= 32)) &&
+        (!('recipientEmail' in data) || (data.recipientEmail is string && data.recipientEmail.size() <= 254)) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.message is string && data.message.size() > 0 && data.message.size() <= 2000 &&
+        (!('read' in data) || data.read is bool) &&
+        (!('type' in data) || (data.type is string && data.type.size() <= 64)) &&
+        (!('timestamp' in data) || (data.timestamp is string && data.timestamp.size() <= 64)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['id', 'userId', 'subject', 'description', 'status', 'createdAt']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'requestId', 'orderTitle', 'category', 'subject',
+          'description', 'status', 'priority', 'createdAt', 'updatedAt',
+          'resolutionNote', 'chatHistory'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.subject is string && data.subject.size() > 0 && data.subject.size() <= 200 &&
+        data.description is string && data.description.size() > 0 && data.description.size() <= 3000 &&
+        data.status is string && data.status in ['open', 'investigating', 'resolved'] &&
+        (!('priority' in data) || (data.priority is string && data.priority in ['low', 'medium', 'high'])) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 64)) &&
+        (!('orderTitle' in data) || (data.orderTitle is string && data.orderTitle.size() <= 200)) &&
+        (!('requestId' in data) || (data.requestId is string && data.requestId.size() <= 128)) &&
+        (!('resolutionNote' in data) || (data.resolutionNote is string && data.resolutionNote.size() <= 2000)) &&
+        (!('chatHistory' in data) || (data.chatHistory is list && data.chatHistory.size() <= 100)) &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidCreatorDoc(data) {
+      return hasNoPublicPii(data) &&
+        data.keys().hasAll(['id', 'name']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'skillCategory', 'creatorType', 'businessName',
+          'city', 'state', 'skills', 'categories', 'rating', 'reviewsCount',
+          'completedOrders', 'avatar', 'coverImage', 'bio', 'badge', 'portfolio',
+          'reviews', 'verified', 'isAcceptingRequests', 'estMonthlyEarning', 'gigs',
+          'dispatchQueueCount', 'aadhaarStatus', 'instagramHandle', 'websiteUrl',
+          'gstinNumber', 'specialties', 'startingPrice', 'turnaroundDays',
+          'shippingScope', 'latitude', 'longitude', 'isLiveGpsVerified',
+          'gpsAccuracy', 'locationUpdatedAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+        (!('creatorType' in data) || (data.creatorType is string && data.creatorType in ['individual_artist', 'small_business'])) &&
+        (!('businessName' in data) || (data.businessName is string && data.businessName.size() <= 150)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 100)) &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 100)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000)) &&
+        (!('badge' in data) || (data.badge is string && data.badge.size() <= 80)) &&
+        (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 2000)) &&
+        (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 2000)) &&
+        (!('skills' in data) || (data.skills is list && data.skills.size() <= 30 && (data.skills.size() == 0 || data.skills[0] is string))) &&
+        (!('categories' in data) || (data.categories is list && data.categories.size() <= 20 && (data.categories.size() == 0 || data.categories[0] is string))) &&
+        (!('specialties' in data) || (data.specialties is list && data.specialties.size() <= 30 && (data.specialties.size() == 0 || data.specialties[0] is string))) &&
+        (!('portfolio' in data) || (data.portfolio is list && data.portfolio.size() <= 50)) &&
+        (!('reviews' in data) || (data.reviews is list && data.reviews.size() <= 50)) &&
+        (!('gigs' in data) || (data.gigs is list && data.gigs.size() <= 50)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidCreatorProfileDoc(data) {
+      return hasNoPublicPii(data) &&
+        data.keys().hasAll(['id', 'userId']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'artisanName', 'specialties', 'bio', 'city',
+          'rating', 'ordersCompleted', 'aadhaarStatus', 'created_at', 'updated_at'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        (!('artisanName' in data) || (data.artisanName is string && data.artisanName.size() <= 150)) &&
+        (!('specialties' in data) || (data.specialties is string && data.specialties.size() <= 500)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 100));
+    }
+
+    function isValidBusinessProfileDoc(data) {
+      return hasNoPublicPii(data) &&
+        data.keys().hasAll(['id', 'userId']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'businessName', 'gstin', 'craftType', 'city',
+          'workshopCapacity', 'verified', 'created_at', 'updated_at'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        (!('businessName' in data) || (data.businessName is string && data.businessName.size() <= 150)) &&
+        (!('gstin' in data) || (data.gstin is string && data.gstin.size() <= 32)) &&
+        (!('craftType' in data) || (data.craftType is string && data.craftType.size() <= 120)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 100));
+    }
+
+    function isValidRequest(data) {
+      return hasNoPublicRequestPii(data) &&
+        data.keys().hasAll(['id', 'customerId', 'title', 'status']) &&
+        data.keys().hasOnly([
+          'id', 'title', 'rawDescription', 'category', 'subCategory', 'customerName',
+          'customerId', 'customerCity', 'customerState', 'budgetMax', 'deadlineDays',
+          'referenceImage', 'referenceImages', 'status', 'matchingRadiusStage',
+          'createdAt', 'updatedAt', 'aiSpecs', 'bids', 'selectedBidId', 'escrowStatus',
+          'paymentPlan', 'depositAmount', 'remainingAmount', 'remainingPaid', 'paidAmount',
+          'paidAt', 'payoutProcessedAt', 'progressUpdates', 'dispute', 'targetHourSlot',
+          'requestedSize', 'requestedColor', 'qualityTier', 'customerLatitude',
+          'customerLongitude', 'isLiveGpsVerified', 'quantity', 'deliveryLogistics',
+          'roundRobinDispatchInfo', 'currentAssignedCreatorId', 'currentAssignedCreatorName',
+          'currentAssignedCreatorType', 'assignedAt', 'assignmentExpiresAt',
+          'declinedByCreatorIds', 'dispatchHistory', 'smsAlertSent', 'pushAlertSent',
+          'isDirectToCreator', 'isEscrowPaid', 'galleryProductId', 'customerReview',
+          'billingBreakdown'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.customerId) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        (!('rawDescription' in data) || (data.rawDescription is string && data.rawDescription.size() <= 4000)) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 80)) &&
+        (!('subCategory' in data) || (data.subCategory is string && data.subCategory.size() <= 80)) &&
+        (!('customerName' in data) || (data.customerName is string && data.customerName.size() <= 120)) &&
+        (!('customerCity' in data) || (data.customerCity is string && data.customerCity.size() <= 100)) &&
+        (!('customerState' in data) || (data.customerState is string && data.customerState.size() <= 100)) &&
+        data.status is string && data.status.size() > 0 && data.status.size() <= 40 &&
+        (!('budgetMax' in data) || (data.budgetMax is number && data.budgetMax >= 0)) &&
+        (!('bids' in data) || (data.bids is list && data.bids.size() <= 100)) &&
+        (!('referenceImages' in data) || (data.referenceImages is list && data.referenceImages.size() <= 20 && (data.referenceImages.size() == 0 || data.referenceImages[0] is string))) &&
+        (!('progressUpdates' in data) || (data.progressUpdates is list && data.progressUpdates.size() <= 50)) &&
+        (!('declinedByCreatorIds' in data) || (data.declinedByCreatorIds is list && data.declinedByCreatorIds.size() <= 100)) &&
+        (!('dispatchHistory' in data) || (data.dispatchHistory is list && data.dispatchHistory.size() <= 100)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['id', 'requestId', 'participants', 'senderRole', 'senderName', 'text', 'timestamp']) &&
+        data.keys().hasOnly([
+          'id', 'requestId', 'bidId', 'customerId', 'creatorId', 'participants',
+          'senderRole', 'senderName', 'senderAvatar', 'text', 'imageUrl',
+          'timestamp', 'createdAtMillis', 'offerProposal', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.requestId) &&
+        data.participants is list &&
+        data.participants.size() >= 2 &&
+        data.participants.size() <= 6 &&
+        data.participants[0] is string &&
+        data.participants[1] is string &&
+        data.senderRole is string && data.senderRole in ['customer', 'creator', 'system'] &&
+        data.senderName is string && data.senderName.size() > 0 && data.senderName.size() <= 120 &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 3000 &&
+        data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 64 &&
+        (!('senderAvatar' in data) || (data.senderAvatar is string && data.senderAvatar.size() <= 2000)) &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 2000)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    // Internal server-only collections (zero client access)
+    match /auth_identities/{identityId} {
+      allow read, write: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /oauth_accounts/{oauthId} {
+      allow read, write: if false;
+    }
+
+    match /otp_challenges/{challengeId} {
+      allow read, write: if false;
+    }
+
+    match /processed_webhooks/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /used_utrs/{utrId} {
+      allow read, write: if false;
+    }
+
+    // Global configuration (public read of founder profile config, server-only writes)
+    match /global_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // User accounts: strict owner isolation (no blanket list)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().id == request.auth.uid || isAdmin());
+      allow create: if isValidId(userId) && isSignedIn() && isValidUser(incoming()) &&
+        (isOwner(userId) || isAdmin()) &&
+        (!('id' in incoming()) || incoming().id == userId);
+      allow update: if isValidId(userId) && isSignedIn() && isValidUser(incoming()) && (
+        isAdmin() ||
+        (
+          isOwner(userId) &&
+          (!('id' in incoming()) || incoming().id == existing().id) &&
+          (!('createdAt' in existing()) || !('createdAt' in incoming()) || incoming().createdAt == existing().createdAt) &&
+          (!('created_at' in existing()) || !('created_at' in incoming()) || incoming().created_at == existing().created_at) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'id', 'name', 'email', 'phone', 'role', 'creatorType', 'city', 'state',
+            'businessName', 'avatar', 'bio', 'authProvider', 'welcomeShown',
+            'whatsappAlerts', 'bidAlerts', 'aadhaarStatus',
+            'hasCompletedFirstTimeOnboarding', 'onboardingFee', 'monthlyMaintenance',
+            'bankDetails', 'createdAt', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Customer profiles: strict owner isolation
+    match /customer_profiles/{profileId} {
+      allow get: if isValidId(profileId) && (isOwner(profileId) || (isSignedIn() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(profileId) && isSignedIn() && isValidCustomerProfile(incoming()) &&
+        (incoming().userId == request.auth.uid || isAdmin());
+      allow update: if isValidId(profileId) && isSignedIn() && isValidCustomerProfile(incoming()) && (
+        isAdmin() ||
+        (
+          (isOwner(profileId) || existing().userId == request.auth.uid) &&
+          incoming().userId == existing().userId &&
+          (!('created_at' in existing()) || incoming().created_at == existing().created_at) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'email', 'phone', 'city', 'defaultAddressId', 'preferences', 'updated_at'
+          ])
+        )
+      );
+      allow delete: if isValidId(profileId) && (isOwner(profileId) || (isSignedIn() && existing().userId == request.auth.uid) || isAdmin());
+    }
+
+    // Delivery addresses: strict owner isolation
+    match /addresses/{addressId} {
+      allow get: if isValidId(addressId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(addressId) && isSignedIn() && isValidAddress(incoming()) &&
+        (incoming().userId == request.auth.uid || isAdmin());
+      allow update: if isValidId(addressId) && isSignedIn() && isValidAddress(incoming()) && (
+        isAdmin() ||
+        (
+          existing().userId == request.auth.uid &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'type', 'fullName', 'phone', 'alternatePhone', 'streetAddress',
+            'localityLandmark', 'city', 'state', 'pincode', 'isDefault',
+            'latitude', 'longitude', 'isLiveGpsVerified', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(addressId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Notifications: strict recipient/owner isolation
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        existing().recipientId == request.auth.uid ||
+        existing().recipientId == ('creator-' + request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        existing().recipientId == request.auth.uid ||
+        existing().recipientId == ('creator-' + request.auth.uid) ||
+        isAdmin()
+      );
+      allow create: if isValidId(notifId) && isSignedIn() && isValidNotification(incoming()) && (
+        incoming().userId == request.auth.uid ||
+        incoming().recipientId == request.auth.uid ||
+        incoming().recipientId == ('creator-' + request.auth.uid) ||
+        isAdmin()
+      );
+      allow update: if isValidId(notifId) && isSignedIn() && isValidNotification(incoming()) && (
+        isAdmin() ||
+        (
+          (
+            existing().userId == request.auth.uid ||
+            existing().recipientId == request.auth.uid ||
+            existing().recipientId == ('creator-' + request.auth.uid)
+          ) &&
+          (!('userId' in existing()) || incoming().userId == existing().userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read', 'title', 'message', 'timestamp', 'smsPreview', 'pushPreview'])
+        )
+      );
+      allow delete: if isValidId(notifId) && isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        existing().recipientId == request.auth.uid ||
+        existing().recipientId == ('creator-' + request.auth.uid) ||
+        isAdmin()
+      );
+    }
+
+    // Support tickets: owner isolated
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(ticketId) && isSignedIn() && isValidSupportTicket(incoming()) &&
+        (incoming().userId == request.auth.uid || isAdmin());
+      allow update: if isValidId(ticketId) && isSignedIn() && isValidSupportTicket(incoming()) && (
+        isAdmin() ||
+        (
+          existing().userId == request.auth.uid &&
+          existing().status != 'resolved' &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'subject', 'description', 'priority', 'category', 'chatHistory', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(ticketId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Creators directory & public safe studio profiles: strictly PII-free public read, owner/admin write
+    match /creators/{creatorId} {
+      allow get: if isValidId(creatorId) && hasNoPublicPii(existing());
+      allow list: if hasNoPublicPii(existing());
+      allow create: if isValidId(creatorId) && isSignedIn() && isValidCreatorDoc(incoming()) &&
+        (isCreatorId(creatorId) || isAdmin()) && incoming().id == creatorId;
+      allow update: if isValidId(creatorId) && isSignedIn() && isValidCreatorDoc(incoming()) && (
+        isAdmin() ||
+        (
+          isCreatorId(creatorId) &&
+          incoming().id == existing().id &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'skillCategory', 'creatorType', 'businessName', 'city', 'state',
+            'skills', 'categories', 'avatar', 'coverImage', 'bio', 'badge',
+            'portfolio', 'gigs', 'isAcceptingRequests', 'estMonthlyEarning',
+            'instagramHandle', 'websiteUrl', 'gstinNumber', 'specialties',
+            'startingPrice', 'turnaroundDays', 'shippingScope', 'latitude',
+            'longitude', 'isLiveGpsVerified', 'gpsAccuracy', 'locationUpdatedAt',
+            'updatedAt', 'aadhaarStatus'
+          ])
+        )
+      );
+      allow delete: if isValidId(creatorId) && isSignedIn() && (isCreatorId(creatorId) || isAdmin());
+    }
+
+    match /creator_profiles/{creatorId} {
+      allow get: if isValidId(creatorId) && hasNoPublicPii(existing());
+      allow list: if hasNoPublicPii(existing());
+      allow create: if isValidId(creatorId) && isSignedIn() && isValidCreatorProfileDoc(incoming()) &&
+        (isCreatorId(creatorId) || isAdmin());
+      allow update: if isValidId(creatorId) && isSignedIn() && isValidCreatorProfileDoc(incoming()) && (
+        isAdmin() ||
+        (
+          isCreatorId(creatorId) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'artisanName', 'specialties', 'bio', 'city', 'updated_at'
+          ])
+        )
+      );
+      allow delete: if isValidId(creatorId) && isSignedIn() && (isCreatorId(creatorId) || isAdmin());
+    }
+
+    match /business_profiles/{creatorId} {
+      allow get: if isValidId(creatorId) && hasNoPublicPii(existing());
+      allow list: if hasNoPublicPii(existing());
+      allow create: if isValidId(creatorId) && isSignedIn() && isValidBusinessProfileDoc(incoming()) &&
+        (isCreatorId(creatorId) || isAdmin());
+      allow update: if isValidId(creatorId) && isSignedIn() && isValidBusinessProfileDoc(incoming()) && (
+        isAdmin() ||
+        (
+          isCreatorId(creatorId) &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName', 'gstin', 'craftType', 'city', 'workshopCapacity', 'updated_at'
+          ])
+        )
+      );
+      allow delete: if isValidId(creatorId) && isSignedIn() && (isCreatorId(creatorId) || isAdmin());
+    }
+
+    // Custom requests: PII-free; customer owner creates/updates own request; creators read open/bidding or assigned
+    match /requests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && hasNoPublicRequestPii(existing()) && (
+        existing().customerId == request.auth.uid ||
+        existing().currentAssignedCreatorId == request.auth.uid ||
+        existing().currentAssignedCreatorId == ('creator-' + request.auth.uid) ||
+        existing().status in ['open', 'bidding'] ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && hasNoPublicRequestPii(existing()) && (
+        existing().customerId == request.auth.uid ||
+        existing().currentAssignedCreatorId == request.auth.uid ||
+        existing().currentAssignedCreatorId == ('creator-' + request.auth.uid) ||
+        existing().status in ['open', 'bidding'] ||
+        isAdmin()
+      );
+      allow create: if isValidId(requestId) && isSignedIn() && isValidRequest(incoming()) &&
+        incoming().customerId == request.auth.uid;
+      allow update: if isValidId(requestId) && isSignedIn() && isValidRequest(incoming()) && (
+        isAdmin() ||
+        (
+          existing().customerId == request.auth.uid &&
+          !(existing().status in ['completed', 'cancelled']) &&
+          incoming().customerId == existing().customerId &&
+          (!('createdAt' in existing()) || !('createdAt' in incoming()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'rawDescription', 'category', 'subCategory', 'customerName',
+            'customerCity', 'customerState', 'budgetMax', 'deadlineDays',
+            'referenceImage', 'referenceImages', 'status', 'matchingRadiusStage',
+            'aiSpecs', 'bids', 'selectedBidId', 'escrowStatus', 'paymentPlan',
+            'depositAmount', 'remainingAmount', 'remainingPaid', 'paidAmount',
+            'paidAt', 'dispute', 'targetHourSlot', 'requestedSize', 'requestedColor',
+            'qualityTier', 'customerLatitude', 'customerLongitude', 'isLiveGpsVerified',
+            'quantity', 'deliveryLogistics', 'roundRobinDispatchInfo',
+            'currentAssignedCreatorId', 'currentAssignedCreatorName',
+            'currentAssignedCreatorType', 'assignedAt', 'assignmentExpiresAt',
+            'declinedByCreatorIds', 'dispatchHistory', 'isDirectToCreator',
+            'isEscrowPaid', 'customerReview', 'billingBreakdown', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(requestId) && isSignedIn() && (existing().customerId == request.auth.uid || isAdmin());
+    }
+
+    // Orders & financial ledger records: owner/creator read only; strictly server-written
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /ledger/{entryId} {
+      allow get: if isValidId(entryId) && isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /payment_ledger/{entryId} {
+      allow get: if isValidId(entryId) && isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        isCreatorId(existing().creatorId) ||
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /onboarding_obligations/{obligationId} {
+      allow get: if isValidId(obligationId) && isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isCreatorId(existing().userId) ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isCreatorId(existing().userId) ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /repayment_plans/{planId} {
+      allow get: if isValidId(planId) && isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isCreatorId(existing().userId) ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isCreatorId(existing().userId) ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    match /receiving_accounts/{accountId} {
+      allow get: if isValidId(accountId) && isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isCreatorId(existing().userId) ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isCreatorId(existing().userId) ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
+    // Direct chat messages: participant-only access with bounded participants
+    match /chat_messages/{messageId} {
+      allow get: if isValidId(messageId) && isChatParticipant(existing());
+      allow list: if isChatParticipant(existing());
+      allow create: if isValidId(messageId) && isSignedIn() &&
+        isValidChatMessage(incoming()) &&
+        isChatParticipant(incoming());
+      allow update: if isValidId(messageId) && isSignedIn() &&
+        isValidChatMessage(incoming()) &&
+        isChatParticipant(existing()) &&
+        incoming().participants == existing().participants &&
+        incoming().requestId == existing().requestId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['text', 'imageUrl', 'offerProposal', 'updatedAt']);
+      allow delete: if isValidId(messageId) && isChatParticipant(existing());
+    }
+  }
+}

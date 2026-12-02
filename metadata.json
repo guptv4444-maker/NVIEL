@@ -1,0 +1,10 @@
+{
+  "name": "NVIEL - World's Personalization Platform",
+  "description": "If you can imagine it, someone on Nviel can create it. AI-powered request-driven marketplace connecting custom customer ideas with independent creators.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+  <!-- Homepage & Demand-Driven Platform -->
+  <url>
+    <loc>https://nviel.com/</loc>
+    <lastmod>2026-08-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <!-- Customer Custom Request Portal -->
+  <url>
+    <loc>https://nviel.com/#customer</loc>
+    <lastmod>2026-08-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- Creator & Artisan Hub -->
+  <url>
+    <loc>https://nviel.com/#creator</loc>
+    <lastmod>2026-08-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- Live Custom Requests & Demand Catalog -->
+  <url>
+    <loc>https://nviel.com/#catalog</loc>
+    <lastmod>2026-08-14</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <!-- Artisan Creations & Portfolio Gallery -->
+  <url>
+    <loc>https://nviel.com/#gallery</loc>
+    <lastmod>2026-08-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <!-- Founder Story & Brand Philosophy (Vikash Gupta) -->
+  <url>
+    <loc>https://nviel.com/#founder</loc>
+    <lastmod>2026-08-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- Investor Pitch Deck -->
+  <url>
+    <loc>https://nviel.com/#pitchdeck</loc>
+    <lastmod>2026-08-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+</urlset>

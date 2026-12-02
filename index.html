@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    
+    <!-- Filter benign development container environment notices in iframe -->
+    <script>
+      (function() {
+        if (typeof window !== 'undefined') {
+          var origError = console.error;
+          console.error = function() {
+            var args = Array.prototype.slice.call(arguments);
+            var text = '';
+            try { text = args.map(function(a) { return typeof a === 'object' ? (a.message || a.stack || JSON.stringify(a)) : String(a); }).join(' '); } catch (e) { text = String(args[0] || ''); }
+            if (
+              text.indexOf('failed to connect to websocket') !== -1 ||
+              text.indexOf('[vite] failed to connect') !== -1 ||
+              text.indexOf('[vite] connecting...') !== -1 ||
+              text.indexOf('RESOURCE_EXHAUSTED') !== -1 ||
+              text.indexOf('resource-exhausted') !== -1 ||
+              text.indexOf('Quota limit exceeded') !== -1 ||
+              text.indexOf('Free daily write units') !== -1 ||
+              text.indexOf('GrpcConnection RPC \'Write\'') !== -1
+            ) {
+              console.debug.apply(console, args);
+              return;
+            }
+            origError.apply(console, args);
+          };
+        }
+      })();
+    </script>
+    
+    <!-- International Typography (Plus Jakarta Sans + Fraunces + JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Primary Search Engine Meta Tags -->
+    <title>NVIEL – World's Personalization & Custom Commerce Platform</title>
+    <meta name="title" content="NVIEL – World's Personalization & Custom Commerce Platform" />
+    <meta name="description" content="Post any custom product idea and receive tailored quotes from verified independent artisans, designers, and studios worldwide with 100% milestone escrow protection." />
+    <meta name="keywords" content="NVIEL, custom orders, bespoke marketplace, personalized gifts, custom tailoring, handmade crafts, 3D printing services, customized jewelry, reverse ecommerce, artisan network, milestone escrow, Vikash Gupta" />
+    <meta name="author" content="Vikash Gupta, NVIEL" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="rating" content="General" />
+    <meta name="distribution" content="Global" />
+    <meta name="revisit-after" content="1 days" />
+
+    <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NVIEL – World's Personalization & Custom Commerce Platform" />
+    <meta property="og:description" content="Turn any custom idea into reality. Connect directly with verified independent creators, artisans, and craft studios worldwide with 100% escrow protection." />
+    <meta property="og:image" content="/nviel_official_logo.png" />
+    <meta property="og:site_name" content="NVIEL" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="en_IN" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NVIEL – The World's Personalization Platform" />
+    <meta name="twitter:description" content="Demand-driven custom commerce connecting bespoke customer requests with master artisans worldwide under 100% escrow protection." />
+    <meta name="twitter:image" content="/nviel_official_logo.png" />
+    <meta name="twitter:creator" content="@nvielapp" />
+    <meta name="twitter:site" content="@nvielapp" />
+
+    <!-- Mobile & PWA Optimization -->
+    <link rel="manifest" href="/manifest.json?v=4" />
+    <link rel="icon" href="/nviel_official_logo.png?v=4" />
+    <link rel="apple-touch-icon" href="/nviel_official_logo.png?v=4" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="NVIEL" />
+    <meta name="theme-color" content="#0F766E" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Structured Data 1: WebApplication Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "NVIEL",
+      "applicationCategory": "ShoppingApplication",
+      "operatingSystem": "All",
+      "description": "World's demand-driven custom commerce platform connecting bespoke customer requests with verified artisans and studios under 100% milestone escrow.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+
+    <!-- Structured Data 2: Organization & Founder Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "NVIEL",
+      "logo": "/nviel_official_logo.png",
+      "founder": {
+        "@type": "Person",
+        "name": "Vikash Gupta",
+        "jobTitle": "Founder & System Architect",
+        "description": "Founder of NVIEL, pioneering reverse demand-driven custom commerce connecting global consumers with skilled artisan talent."
+      },
+      "foundingLocation": {
+        "@type": "Place",
+        "name": "Patna, Bihar, India"
+      },
+      "slogan": "If you can imagine it, someone on Nviel can create it"
+    }
+    </script>
+
+    <!-- Structured Data 3: Global Marketplace & Custom Commerce Service -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "serviceType": "Demand-Driven Custom Manufacturing & Artisan Marketplace",
+      "provider": {
+        "@type": "Organization",
+        "name": "NVIEL"
+      },
+      "areaServed": [
+        { "@type": "Place", "name": "Worldwide" },
+        { "@type": "Country", "name": "India" }
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Custom Crafting Categories",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Custom Handmade Art & Fine Paintings"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Custom Tailoring & Bespoke Apparel"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Custom 3D Printing, Prototyping & CAD Design"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Personalized Handcrafted Jewelry & Woodcraft"
+            }
+          }
+        ]
+      }
+    }
+    </script>
+  </head>
+  <body class="bg-[#FAF8F5] dark:bg-[#070D1E] text-slate-900 dark:text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950">
+    <!-- Non-JavaScript Search Engine Crawlers Fallback (Googlebot, Bingbot, Yandex, Baidu, DuckDuckGo) -->
+    <noscript>
+      <div style="background-color: #090d16; color: #ffffff; padding: 32px; font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 0 auto; line-height: 1.6;">
+        <h1 style="color: #f59e0b; font-size: 32px; margin-bottom: 8px;">NVIEL - The World's Personalization Platform</h1>
+        <p style="font-size: 18px; color: #e2e8f0;"><strong>If you can imagine it, someone on Nviel can create it.</strong></p>
+        <hr style="border: 1px solid #334155; margin: 24px 0;" />
+        
+        <h2>About Nviel</h2>
+        <p>Nviel is India's first demand-driven custom commerce platform. Instead of browsing pre-made mass-produced catalogs, customers post custom requests with sketches, voice notes, or photos. India's independent artisans, custom studios, 3D printing labs, and craftspeople submit bids, milestones, and delivery timelines.</p>
+        
+        <h2>Key Platform Features</h2>
+        <ul>
+          <li><strong>Zero-Risk Milestone Escrow:</strong> 100% buyer protection until physical product is delivered and verified by photo.</li>
+          <li><strong>Artisan Direct Connection:</strong> Direct chat, milestone updates, and transparent 95%/5% creator payouts.</li>
+          <li><strong>Nationwide Courier Coverage:</strong> Real-time PIN code delivery estimation with BlueDart, Delhivery, and express couriers.</li>
+          <li><strong>Bespoke Categories:</strong> Madhubani paintings, custom tailoring, 3D printing, handmade leathercraft, engraved jewelry, resin art, and personalized gifts.</li>
+        </ul>
+
+        <h2>Founder Story</h2>
+        <p>Founded by <strong>Vikash Gupta</strong> (System Architect & Founder), Nviel bridges the gap between customer creativity and India's master craft talent.</p>
+
+        <p><em>Please enable JavaScript in your web browser to experience the full interactive Nviel platform.</em></p>
+      </div>
+    </noscript>
+
+    <div id="recaptcha-verifier-container"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
